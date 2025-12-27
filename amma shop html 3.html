@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEMSARA SHOP</title>
+
+<style>
+:root{
+  --accent:#ff6b35;
+  --bg:#f7fbff;
+  --card:#ffffff;
+  --muted:#666;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Segoe UI, Arial, sans-serif;
+  background:var(--bg);
+}
+header{
+  background:linear-gradient(90deg,var(--accent),#ff9a66);
+  color:white;
+  padding:15px;
+}
+header h1{margin:0}
+header .small{font-size:13px}
+
+.wrap{
+  max-width:1000px;
+  margin:auto;
+  padding:15px;
+}
+.panel{
+  background:var(--card);
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  margin-bottom:15px;
+}
+.products{
+  display:grid;
+  gap:10px;
+}
+.prod{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border:1px solid #eee;
+  padding:10px;
+  border-radius:8px;
+}
+button{
+  background:var(--accent);
+  border:none;
+  color:white;
+  padding:8px 12px;
+  border-radius:8px;
+  cursor:pointer;
+}
+button.danger{
+  background:#fff;
+  color:#c33;
+  border:1px solid #c33;
+}
+input{
+  padding:6px;
+  border-radius:6px;
+  border:1px solid #ddd;
+}
+.cart-item{
+  border:1px solid #eee;
+  padding:8px;
+  border-radius:8px;
+  margin-bottom:8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>KEMSARA SHOP</h1>
+  <div class="small">📞 +94 76 672 4871</div>
+  <div class="small">⏰ Open: 7.00 AM – 9.00 PM</div>
+</header>
+
+<div class="wrap">
+
+<!-- PRODUCTS -->
+<div class="panel">
+  <h2>Items</h2>
+  <div class="products" id="productList"></div>
+</div>
+
+<!-- CART -->
+<div class="panel">
+  <h2>Cart</h2>
+  <div id="cart"></div>
+  <h3>Total: LKR <span id="total">0.00</span></h3>
+  <button onclick="sendWhatsApp()">Send Order (WhatsApp)</button>
+  <button class="danger" onclick="clearCart()">Clear Cart</button>
+</div>
+
+</div>
+
+<script>
+// WhatsApp number
+const WHATSAPP_NUMBER = "94766724871";
+
+// Products list
+const products = [
+  {id:'m1', name:'රතු සම්බා හාල් 100g', price:26},
+  {id:'m2', name:'සුදු සම්බා හාල් 100g', price:26},
+  {id:'m3', name:'නාඩු හාල් 100g', price:24},
+  {id:'m4', name:'කීරි සම්බා 100g', price:32},
+  {id:'m5', name:'රතු හාල් 100g', price:23},
+  {id:'m6', name:'ඉදි ආප්ප පිටි 1kg', price:340},
+  {id:'m7', name:'පිටි 100g', price:21},
+  {id:'m8', name:'පරිප්පු 100g', price:30},
+  {id:'m9', name:'සෝයා 100g', price:80},
+  {id:'m10', name:'මිරිස් කුඩු 100g', price:130},
+  {id:'m11', name:'කහ කුඩු 50g', price:265},
+  {id:'m12', name:'කරි කුඩු 50g', price:125},
+  {id:'m13', name:'ගම්මිරිස් 25g', price:130},
+  {id:'m14', name:'සුදු සීනි 100g', price:24},
+  {id:'m15', name:'පොල් තෙල් 100ml', price:64},
+  {id:'m16', name:'පොල් 1', price:240},
+  {id:'m17', name:'ටින් මාළු (ලොකු) 1', price:625},
+  {id:'m18', name:'නූඩ්ල්ස් 400g', price:300},
+  {id:'m19', name:'තේ කොළ වටවල 50g', price:150},
+  {id:'m20', name:'කිරි පිටි 1kg', price:1200},
+  {id:'m21', name:'බිත්තර 1', price:45}
+];
+
+let cart = {};
+
+// Render products
+const productList = document.getElementById("productList");
+products.forEach(p=>{
+  const div = document.createElement("div");
+  div.className="prod";
+  div.innerHTML = `
+    <div>
+      <b>${p.name}</b><br>
+      <small>LKR ${p.price.toFixed(2)}</small>
+    </div>
+    <button onclick="addToCart('${p.id}')">Add</button>
+  `;
+  productList.appendChild(div);
+});
+
+// Add to cart
+function addToCart(id){
+  cart[id] = (cart[id] || 0) + 1;
+  renderCart();
+}
+
+// Render cart
+function renderCart(){
+  const cartDiv = document.getElementById("cart");
+  cartDiv.innerHTML="";
+  let total=0;
+
+  for(let id in cart){
+    const p = products.find(x=>x.id==id);
+    const qty = cart[id];
+    const line = p.price * qty;
+    total += line;
+
+    const div = document.createElement("div");
+    div.className="cart-item";
+    div.innerHTML = `
+      ${p.name} × ${qty}<br>
+      LKR ${line.toFixed(2)}
+    `;
+    cartDiv.appendChild(div);
+  }
+  document.getElementById("total").innerText = total.toFixed(2);
+}
+
+// Clear cart
+function clearCart(){
+  cart={};
+  renderCart();
+}
+
+// Send WhatsApp order
+function sendWhatsApp(){
+  if(Object.keys(cart).length===0){
+    alert("Cart empty");
+    return;
+  }
+
+  let msg = "🛒 *KEMSARA SHOP Order*%0A%0A";
+  let total=0;
+
+  for(let id in cart){
+    const p = products.find(x=>x.id==id);
+    const qty = cart[id];
+    const line = p.price * qty;
+    total+=line;
+    msg += `${p.name} × ${qty} = LKR ${line}%0A`;
+  }
+
+  msg += `%0A*Total: LKR ${total}*`;
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+  window.location.href = url;
+}
+</script>
+
+</body>
+</html>
